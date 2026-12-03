@@ -462,24 +462,26 @@ Constants.COA_DISPLAY_NAMES = {
 }
 
 function Constants:GetLocalizedClassName(classToken)
+    local name
     if _G.LOCALIZED_CLASS_NAMES_MALE and _G.LOCALIZED_CLASS_NAMES_MALE[classToken] then
-        return _G.LOCALIZED_CLASS_NAMES_MALE[classToken]
+        name = _G.LOCALIZED_CLASS_NAMES_MALE[classToken]
+    elseif self.COA_DISPLAY_NAMES[classToken] then
+        name = self.COA_DISPLAY_NAMES[classToken]
+    else
+        name = classToken
     end
-    if self.COA_DISPLAY_NAMES[classToken] then
-        return self.COA_DISPLAY_NAMES[classToken]
-    end
-    return classToken
+    return (L and L.L) and L.L(name) or name
 end
 
 function Constants:GetClassTokenFromLocalizedName(localizedName)
     if _G.LOCALIZED_CLASS_NAMES_MALE then
         for token, locName in pairs(_G.LOCALIZED_CLASS_NAMES_MALE) do
-            if locName == localizedName then return token end
+            if locName == localizedName or (L and L.L and L.L(locName) == localizedName) then return token end
         end
     end
     if self.COA_DISPLAY_NAMES then
         for token, locName in pairs(self.COA_DISPLAY_NAMES) do
-            if locName == localizedName then return token end
+            if locName == localizedName or (L and L.L and L.L(locName) == localizedName) then return token end
         end
     end
     return localizedName

@@ -940,9 +940,9 @@ local function isMine(rec)
 end
 
 StaticPopupDialogs["LOOTCOLLECTOR_REMOVE_DISCOVERY"] = {
-  text = "Do you want to report this discovery as gone? This will notify other players and permanently remove it from your database.",
-  button1 = "Report and Remove",
-  button2 = "Cancel",
+  text = L.L("Do you want to report this discovery as gone? This will notify other players and permanently remove it from your database."),
+  button1 = L.L("Report and Remove"),
+  button2 = L.L("Cancel"),
   OnAccept = function(self, data_guid)
     if data_guid then
       local Core = L:GetModule("Core", true)
@@ -973,16 +973,16 @@ local function GetDiscoveryItemLink(d)
 end
 
 local function GetDiscoveryDisplayName(d)
-    if not d then return "Discovery" end
+    if not d then return L.L("Discovery") end
     local link = GetDiscoveryItemLink(d)
     if link then return link end
     if d.il and type(d.il) == "string" and d.il ~= "" then return d.il end
     if d.i and tonumber(d.i) and tonumber(d.i) > 0 then
         local name = GetItemInfo(d.i)
         if name then return name end
-        return "Item ID " .. tostring(d.i)
+        return L.L("Item ID ") .. tostring(d.i)
     end
-    return "Discovery"
+    return L.L("Discovery")
 end
 
 local function GetDiscoveryCoordsText(d)
@@ -1018,7 +1018,7 @@ function Map:ShareDiscoveryToChat(d, target)
     target = target or "PASTE"
     if target == "GUILD" then
         if IsInGuild and not IsInGuild() then
-            print("|cffff7f00LootCollector:|r You are not in a guild. Pasting the item+location to last used chat.")
+            print(L.L("|cffff7f00LootCollector:|r You are not in a guild. Pasting the item+location to last used chat."))
             PasteShareTextToChat(d)
             return
         end
@@ -1031,9 +1031,9 @@ end
 
 local function AddShareMenuItems(menu, d)
     if not menu or not d then return end
-    table.insert(menu, { text = "Share item+location", isTitle = true, notCheckable = true })
-    table.insert(menu, { text = "Link to Guild Chat", notCheckable = true, func = function() Map:ShareDiscoveryToChat(d, "GUILD") end })
-    table.insert(menu, { text = "Link to Current Chat", notCheckable = true, func = function() Map:ShareDiscoveryToChat(d, "PASTE") end })
+    table.insert(menu, { text = L.L("Share item+location"), isTitle = true, notCheckable = true })
+    table.insert(menu, { text = L.L("Link to Guild Chat"), notCheckable = true, func = function() Map:ShareDiscoveryToChat(d, "GUILD") end })
+    table.insert(menu, { text = L.L("Link to Current Chat"), notCheckable = true, func = function() Map:ShareDiscoveryToChat(d, "PASTE") end })
 end
 
 local FilterButton = nil
@@ -1251,33 +1251,33 @@ function Map:ShowBlackmarketTooltip(d, anchorFrame)
     
     local vendorTypeDisplay
     if d.vendorType == "MS" or (d.g and d.g:find("MS-", 1, true)) then
-        vendorTypeDisplay = "|cffa335ee<Mystic Scroll Vendor>|r"
-        tooltip:AddLine(d.vendorName or "Unknown Vendor", 1, 0.82, 0)
+        vendorTypeDisplay = L.L("|cffa335ee<Mystic Scroll Vendor>|r")
+        tooltip:AddLine(d.vendorName or L.L("Unknown Vendor"), 1, 0.82, 0)
     else
-        vendorTypeDisplay = "|cff9400D3<Blackmarket Artisan Supplies>|r"
-        tooltip:AddLine(d.vendorName or "Unknown Vendor", 0.85, 0.44, 0.85)
+        vendorTypeDisplay = L.L("|cff9400D3<Blackmarket Artisan Supplies>|r")
+        tooltip:AddLine(d.vendorName or L.L("Unknown Vendor"), 0.85, 0.44, 0.85)
     end
     
     tooltip:AddLine(vendorTypeDisplay, 1, 1, 1)
 
     local status = L:GetDiscoveryStatus(d)
-    tooltip:AddDoubleLine("Status", status, 0.8, 0.8, 0.8, 1, 1, 1)
+    tooltip:AddDoubleLine(L.L("Status"), L.L(status), 0.8, 0.8, 0.8, 1, 1, 1)
 
     local ls = tonumber(d.ls) or tonumber(d.t0) or time()
-    tooltip:AddDoubleLine("Last seen", date("%Y-%m-%d %H:%M", ls), 0.8, 0.8, 0.8, 1, 1, 1)
+    tooltip:AddDoubleLine(L.L("Last seen"), date("%Y-%m-%d %H:%M", ls), 0.8, 0.8, 0.8, 1, 1, 1)
 
     do
         local c, z, iz = tonumber(d.c) or 0, tonumber(d.z) or 0, tonumber(d.iz) or 0
         local zoneName = L.ResolveZoneDisplay(c, z, iz)
-        tooltip:AddDoubleLine("Zone", zoneName, 0.8, 0.8, 0.8, 1, 1, 1)
+        tooltip:AddDoubleLine(L.L("Zone"), zoneName, 0.8, 0.8, 0.8, 1, 1, 1)
     end
 
     if d.xy then
-        tooltip:AddDoubleLine("Location", string.format("%.1f, %.1f", (d.xy.x or 0) * 100, (d.xy.y or 0) * 100), 0.8, 0.8, 0.8, 1, 1, 1)
+        tooltip:AddDoubleLine(L.L("Location"), string.format("%.1f, %.1f", (d.xy.x or 0) * 100, (d.xy.y or 0) * 100), 0.8, 0.8, 0.8, 1, 1, 1)
     end
     
     tooltip:AddLine(" ", nil, nil, nil, true) 
-    tooltip:AddLine("|cff00ff00Left-click to view inventory.|r")
+    tooltip:AddLine(L.L("|cff00ff00Left-click to view inventory.|r"))
 
     tooltip:Show()
 end
@@ -1327,9 +1327,9 @@ function Map:ShowDiscoveryTooltip(discoveryOrPin, anchorFrame)
         tooltip:SetHyperlink(itemLink)
     else
         tooltip:ClearLines()
-        local header = d.il or ("Item ID: " .. tostring(d.i))
+        local header = d.il or (L.L("Item ID: ") .. tostring(d.i))
         tooltip:AddLine(header, 1, 1, 1, true)
-        tooltip:AddLine("Retrieving item information...", 0.6, 0.6, 0.6)
+        tooltip:AddLine(L.L("Retrieving item information..."), 0.6, 0.6, 0.6)
         
         local Core = L:GetModule("Core", true)
         if Core and Core.QueueItemForCaching then
@@ -1340,46 +1340,46 @@ function Map:ShowDiscoveryTooltip(discoveryOrPin, anchorFrame)
     tooltip:AddLine(" ", nil, nil, nil, true) 
 
     if not (L.db and L.db.profile and L.db.profile.hidePlayerNames) then
-        tooltip:AddLine(string.format("Found by %s", d.fp or "Unknown"), 0.6, 0.8, 1, true)
+        tooltip:AddLine(string.format(L.L("Found by %s"), d.fp or L.L("Unknown")), 0.6, 0.8, 1, true)
     end
     
     local ts = tonumber(d.t0) or time()
-    tooltip:AddDoubleLine("Date", date("%Y-%m-%d %H:%M", ts), 0.8, 0.8, 0.8, 1, 1, 1)
+    tooltip:AddDoubleLine(L.L("Date"), date("%Y-%m-%d %H:%M", ts), 0.8, 0.8, 0.8, 1, 1, 1)
 
-    local status = L:GetDiscoveryStatus(d)
+    local status = L.L(L:GetDiscoveryStatus(d))
     if d.adc and d.adc > 0 then
-        status = string.format("%s (%d votes)", status, d.adc)
+        status = string.format(L.L("%s (%d votes)"), status, d.adc)
     end
-    tooltip:AddDoubleLine("Status", status, 0.8, 0.8, 0.8, 1, 1, 1)
+    tooltip:AddDoubleLine(L.L("Status"), status, 0.8, 0.8, 0.8, 1, 1, 1)
 
     local ls = tonumber(d.ls) or ts
-    tooltip:AddDoubleLine("Last seen", date("%Y-%m-%d %H:%M", ls), 0.8, 0.8, 0.8, 1, 1, 1)
+    tooltip:AddDoubleLine(L.L("Last seen"), date("%Y-%m-%d %H:%M", ls), 0.8, 0.8, 0.8, 1, 1, 1)
 
     do
         local c, z, iz = tonumber(d.c) or 0, tonumber(d.z) or 0, tonumber(d.iz) or 0
         local zoneName = L.ResolveZoneDisplay(c, z, iz)
-        tooltip:AddDoubleLine("Zone", zoneName, 0.8, 0.8, 0.8, 1, 1, 1)
+        tooltip:AddDoubleLine(L.L("Zone"), zoneName, 0.8, 0.8, 0.8, 1, 1, 1)
     end
 
     if d.xy then
-        tooltip:AddDoubleLine("Location", string.format("%.1f, %.1f", (d.xy.x or 0) * 100, (d.xy.y or 0) * 100), 0.8, 0.8, 0.8, 1, 1, 1)
+        tooltip:AddDoubleLine(L.L("Location"), string.format("%.1f, %.1f", (d.xy.x or 0) * 100, (d.xy.y or 0) * 100), 0.8, 0.8, 0.8, 1, 1, 1)
     end
     
      local Constants = L:GetModule("Constants", true)
     if d.dt == (Constants and Constants.DISCOVERY_TYPE.MYSTIC_SCROLL) and d.src ~= nil then
-        local srcText = "Unknown"
+        local srcText = L.L("Unknown")
         if type(d.src) == "number" then
             
             
-            if d.src == 0 then srcText = SOURCE_TEXT_MAP["world_loot"]
-            elseif d.src == 1 then srcText = SOURCE_TEXT_MAP["npc_gossip"]
-            elseif d.src == 2 then srcText = SOURCE_TEXT_MAP["emote_event"]
-            elseif d.src == 3 then srcText = SOURCE_TEXT_MAP["direct"]
-            else srcText = "Type " .. d.src end
+            if d.src == 0 then srcText = L.L(SOURCE_TEXT_MAP["world_loot"])
+            elseif d.src == 1 then srcText = L.L(SOURCE_TEXT_MAP["npc_gossip"])
+            elseif d.src == 2 then srcText = L.L(SOURCE_TEXT_MAP["emote_event"])
+            elseif d.src == 3 then srcText = L.L(SOURCE_TEXT_MAP["direct"])
+            else srcText = string.format(L.L("Type %s"), tostring(d.src)) end
         else
-            srcText = SOURCE_TEXT_MAP[d.src] or d.src
+            srcText = L.L(SOURCE_TEXT_MAP[d.src] or d.src)
         end
-        tooltip:AddDoubleLine("Source", srcText, 0.8, 0.8, 0.8, 1, 1, 1)
+        tooltip:AddDoubleLine(L.L("Source"), srcText, 0.8, 0.8, 0.8, 1, 1, 1)
     end
 
     tooltip:Show()
@@ -1457,9 +1457,9 @@ function Map:HideDiscoveryTooltip()
 end
 
 StaticPopupDialogs["LOOTCOLLECTOR_REMOVE_BM_VENDOR"] = {
-  text = "Do you want to remove this Blackmarket vendor pin from your local database? This action will not be broadcast to other players.",
-  button1 = "Remove Pin",
-  button2 = "Cancel",
+  text = L.L("Do you want to remove this Blackmarket vendor pin from your local database? This action will not be broadcast to other players."),
+  button1 = L.L("Remove Pin"),
+  button2 = L.L("Cancel"),
   OnAccept = function(self, data_guid)
     if data_guid then
       local Core = L:GetModule("Core", true)
@@ -1482,8 +1482,8 @@ function Map:OpenPinMenu(anchorFrame)
     
     wipe(menuList)
     table.insert(menuList, { text = tostring(name), isTitle = true, notCheckable = true })
-    table.insert(menuList, { text = "Navigate here", notCheckable = true, func = function() NavigateHere(d) end })
-    table.insert(menuList, { text = "Show to...", notCheckable = true, func = function() Map:OpenShowToDialog(d) end })
+    table.insert(menuList, { text = L.L("Navigate here"), notCheckable = true, func = function() NavigateHere(d) end })
+    table.insert(menuList, { text = L.L("Show to..."), notCheckable = true, func = function() Map:OpenShowToDialog(d) end })
     
     
     table.insert(menuList, { text = "", notCheckable = true, disabled = true })
@@ -1494,7 +1494,7 @@ function Map:OpenPinMenu(anchorFrame)
     if d.i and d.i > 0 then
         local isFavorite = L.db.profile.favorites[d.i]
         table.insert(menuList, {
-            text = isFavorite and "Remove from Favorites" or "Add to Favorites",
+            text = isFavorite and L.L("Remove from Favorites") or L.L("Add to Favorites"),
             notCheckable = true,
             func = function()
                 PlaySound("igMainMenuOptionCheckBoxOn")
@@ -1518,14 +1518,14 @@ function Map:OpenPinMenu(anchorFrame)
     local isBlackmarket = d.dt and Constants and d.dt == Constants.DISCOVERY_TYPE.BLACKMARKET
     
     if not isBlackmarket then
-        table.insert(menuList, { text = "Set as looted", notCheckable = true, func = function()
+        table.insert(menuList, { text = L.L("Set as looted"), notCheckable = true, func = function()
           if not (L.db and L.db.char) then return end
           L.db.char.looted = L.db.char.looted or {}
           L.db.char.looted[d.g] = time()
           Map.cacheIsDirty = true 
           Map:Update()
         end })
-        table.insert(menuList, { text = "Set as unlooted", notCheckable = true, func = function()
+        table.insert(menuList, { text = L.L("Set as unlooted"), notCheckable = true, func = function()
           if not (L.db and L.db.char and L.db.char.looted) then return end
           L.db.char.looted[d.g] = nil
           Map.cacheIsDirty = true 
@@ -1536,16 +1536,16 @@ function Map:OpenPinMenu(anchorFrame)
     table.insert(menuList, { text = "", notCheckable = true, disabled = true })
   
     if isBlackmarket then
-      table.insert(menuList, { text = "|cffff7f00Remove Vendor Pin|r", notCheckable = true, func = function()
+      table.insert(menuList, { text = L.L("|cffff7f00Remove Vendor Pin|r"), notCheckable = true, func = function()
         StaticPopup_Show("LOOTCOLLECTOR_REMOVE_BM_VENDOR", nil, nil, d.g)
       end })
     else
-      table.insert(menuList, { text = "|cffff7f00Report as Gone|r", notCheckable = true, func = function()
+      table.insert(menuList, { text = L.L("|cffff7f00Report as Gone|r"), notCheckable = true, func = function()
         StaticPopup_Show("LOOTCOLLECTOR_REMOVE_DISCOVERY", nil, nil, d.g)
       end })
     end
   
-    table.insert(menuList, { text = "Close", notCheckable = true })
+    table.insert(menuList, { text = L.L("Close"), notCheckable = true })
     
     Map.isOpeningMenu = true
   
@@ -1563,9 +1563,9 @@ local function BuildFilterEasyMenu()
   local Constants = L:GetModule("Constants", true)
   local f = L:GetFilters()
   local menu = {}
-  table.insert(menu, { text = "LootCollector Filters", isTitle = true, notCheckable = true })
+  table.insert(menu, { text = L.L("LootCollector Filters"), isTitle = true, notCheckable = true })
   table.insert(menu, {
-    text = L:IsPaused() and "|cffff7f00Resume Processing|r" or "|cffff0000Enter Hibernation (Pause)|r",
+    text = L:IsPaused() and L.L("|cffff7f00Resume Processing|r") or L.L("|cffff0000Enter Hibernation (Pause)|r"),
     checked = L:IsPaused(),
     keepShownOnClick = true,
     isNotRadio = true,
@@ -1582,7 +1582,7 @@ local function BuildFilterEasyMenu()
 
   local function addToggle(label, key, targetTable, isGlobal)
     table.insert(targetTable, {
-      text = label,
+      text = L.L(label),
       checked = f[key] and true or false,
       keepShownOnClick = true,
       isNotRadio = true,
@@ -1603,7 +1603,7 @@ local function BuildFilterEasyMenu()
   addToggle("Show on Minimap", "showMinimap", menu, true)
   
   table.insert(menu, {
-    text = "Show Map Filter",
+    text = L.L("Show Map Filter"),
     checked = not f.hideSearchBar,
     keepShownOnClick = true,
     isNotRadio = true,
@@ -1614,8 +1614,8 @@ local function BuildFilterEasyMenu()
   })
   
   table.insert(menu, {
-      text = "Show Zone Summary",
-      desc = "Show total discovery counts for zones on the continent map.",
+      text = L.L("Show Zone Summary"),
+      desc = L.L("Show total discovery counts for zones on the continent map."),
       checked = f.showZoneSummaries,
       keepShownOnClick = true,
       isNotRadio = true,
@@ -1625,9 +1625,9 @@ local function BuildFilterEasyMenu()
       end
   })
   
-  local arrowSub = { { text = "Arrow", isTitle = true, notCheckable = true } }
+  local arrowSub = { { text = L.L("Arrow"), isTitle = true, notCheckable = true } }
   table.insert(arrowSub, {
-      text = "Auto-track Nearest Unlooted",
+      text = L.L("Auto-track Nearest Unlooted"),
       checked = f.autoTrackNearest,
       keepShownOnClick = true,
       isNotRadio = true,
@@ -1639,17 +1639,17 @@ local function BuildFilterEasyMenu()
           end
       end
   })
-  table.insert(arrowSub, { text = "Skip nearest (session)", notCheckable = true, func = function() 
+  table.insert(arrowSub, { text = L.L("Skip nearest (session)"), notCheckable = true, func = function() 
       local Arrow = L:GetModule("Arrow", true)
       if Arrow and Arrow.SkipNearest then Arrow:SkipNearest() end
   end})
-  table.insert(arrowSub, { text = "Clear skipped (session)", notCheckable = true, func = function() 
+  table.insert(arrowSub, { text = L.L("Clear skipped (session)"), notCheckable = true, func = function() 
       local Arrow = L:GetModule("Arrow", true)
       if Arrow and Arrow.ClearSessionSkipList then Arrow:ClearSessionSkipList() end
   end})
-  table.insert(menu, { text = "Arrow", hasArrow = true, notCheckable = true, menuList = arrowSub })
+  table.insert(menu, { text = L.L("Arrow"), hasArrow = true, notCheckable = true, menuList = arrowSub })
 
-  local hideSub = { { text = "Hide Options", isTitle = true, notCheckable = true } }
+  local hideSub = { { text = L.L("Hide Options"), isTitle = true, notCheckable = true } }
   addToggle("Hide All Discoveries", "hideAll", hideSub, false)
   addToggle("Hide Looted", "hideLooted", hideSub, false)
   addToggle("Hide Unconfirmed", "hideUnconfirmed", hideSub, false)
@@ -1661,10 +1661,10 @@ local function BuildFilterEasyMenu()
   addToggle("Hide Bags", "hideBags", hideSub, false)
   table.insert(hideSub, { text = "", notCheckable = true, disabled = true })
   addToggle("Disable Fade Effect", "disableFadeEffect", hideSub, true)
-  table.insert(menu, { text = "Hide", hasArrow = true, notCheckable = true, menuList = hideSub })
+  table.insert(menu, { text = L.L("Hide"), hasArrow = true, notCheckable = true, menuList = hideSub })
   
   table.insert(hideSub, {
-      text = "Disable 'Nearby Discoveries'",
+      text = L.L("Disable 'Nearby Discoveries'"),
       checked = f.disableProximityList,
       keepShownOnClick = true,
       isNotRadio = true,
@@ -1706,14 +1706,14 @@ local function BuildFilterEasyMenu()
       end
   })
 
-  table.insert(menu, { text = "Show", hasArrow = true, notCheckable = true, menuList = showSub })
+  table.insert(menu, { text = L.L("Show"), hasArrow = true, notCheckable = true, menuList = showSub })
 
   local qualities = { "Poor","Common","Uncommon","Rare","Epic","Legendary","Artifact","Heirloom" }
-  local raritySub = { { text = "Minimum Quality", isTitle = true, notCheckable = true } }
+  local raritySub = { { text = L.L("Minimum Quality"), isTitle = true, notCheckable = true } }
   for q = 0, 7 do
     local r, g, b = GetQualityColor(q)
     table.insert(raritySub, {
-      text = qualities[q+1] or ("Quality "..q),
+      text = qualities[q+1] and L.L(qualities[q+1]) or string.format(L.L("Quality %d"), q),
       colorCode = string.format("|cff%02x%02x%02x", (r*255), (g*255), (b*255)),
       checked = (f.minRarity == q),
       keepShownOnClick = true,
@@ -1729,12 +1729,12 @@ local function BuildFilterEasyMenu()
       end
     })
   end
-  table.insert(menu, { text = "Minimum Quality", hasArrow = true, notCheckable = true, menuList = raritySub })
+  table.insert(menu, { text = L.L("Minimum Quality"), hasArrow = true, notCheckable = true, menuList = raritySub })
 
-  local slotsSub = { { text = "Slots", isTitle = true, notCheckable = true }, { text = "Clear All", notCheckable = true, func = function() for k in pairs(f.allowedEquipLoc) do L.db.char.mapFilters.allowedEquipLoc[k] = nil end; Map.cacheIsDirty = true; Map:Update(); Map:UpdateMinimap() end } }
+  local slotsSub = { { text = L.L("Slots"), isTitle = true, notCheckable = true }, { text = L.L("Clear All"), notCheckable = true, func = function() for k in pairs(f.allowedEquipLoc) do L.db.char.mapFilters.allowedEquipLoc[k] = nil end; Map.cacheIsDirty = true; Map:Update(); Map:UpdateMinimap() end } }
   for _, opt in ipairs(SLOT_OPTIONS) do
     table.insert(slotsSub, {
-      text = opt.text,
+      text = L.L(opt.text),
       checked = f.allowedEquipLoc[opt.loc] and true or false,
       keepShownOnClick = true,
       isNotRadio = true,
@@ -1749,9 +1749,9 @@ local function BuildFilterEasyMenu()
       end
     })
   end
-  table.insert(menu, { text = "Slots", hasArrow = true, notCheckable = true, menuList = slotsSub })
+  table.insert(menu, { text = L.L("Slots"), hasArrow = true, notCheckable = true, menuList = slotsSub })
 
-  local usableBySub = { { text = "Usable by", isTitle = true, notCheckable = true }, { text = "Clear All", notCheckable = true, func = function() for k in pairs(f.usableByClasses) do L.db.char.mapFilters.usableByClasses[k] = nil end; Map.cacheIsDirty = true; Map:Update(); Map:UpdateMinimap() end } }
+  local usableBySub = { { text = L.L("Usable by"), isTitle = true, notCheckable = true }, { text = L.L("Clear All"), notCheckable = true, func = function() for k in pairs(f.usableByClasses) do L.db.char.mapFilters.usableByClasses[k] = nil end; Map.cacheIsDirty = true; Map:Update(); Map:UpdateMinimap() end } }
   local activeClasses = Constants and Constants:GetActiveClasses() or { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "DEATHKNIGHT", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
   
   for _, classTok in ipairs(activeClasses) do
@@ -1774,12 +1774,12 @@ local function BuildFilterEasyMenu()
         })
     end
   end
-  table.insert(menu, { text = "Usable by", hasArrow = true, notCheckable = true, menuList = usableBySub })
+  table.insert(menu, { text = L.L("Usable by"), hasArrow = true, notCheckable = true, menuList = usableBySub })
 
   table.insert(menu, { text = "", notCheckable = true, disabled = true })
 
   
-  local copySub = { { text = "Copy Filters From...", isTitle = true, notCheckable = true } }
+  local copySub = { { text = L.L("Copy Filters From..."), isTitle = true, notCheckable = true } }
   
   if _G.LootCollectorDB_Asc and _G.LootCollectorDB_Asc.char then
       local myName = UnitName("player")
@@ -1805,7 +1805,7 @@ local function BuildFilterEasyMenu()
                                   L.db.char.mapFilters[k] = v
                               end
                           end
-                          print(string.format("|cff00ff00LootCollector:|r Data filters copied from %s.", charName))
+                          print(string.format(L.L("|cff00ff00LootCollector:|r Data filters copied from %s."), charName))
                           Map.cacheIsDirty = true
                           Map:Update()
                           Map:UpdateMinimap()
@@ -1818,10 +1818,10 @@ local function BuildFilterEasyMenu()
   end
   
   if #copySub == 1 then
-      table.insert(copySub, { text = "No other characters found.", notCheckable = true, disabled = true })
+      table.insert(copySub, { text = L.L("No other characters found."), notCheckable = true, disabled = true })
   end
   
-  table.insert(menu, { text = "Copy Filters From...", hasArrow = true, notCheckable = true, menuList = copySub })
+  table.insert(menu, { text = L.L("Copy Filters From..."), hasArrow = true, notCheckable = true, menuList = copySub })
 
   return menu
 end
@@ -1972,8 +1972,8 @@ function Map:EnsureFilterUI()
     
     FilterButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("LootCollector Filters")
-        GameTooltip:AddLine("Left-Click to open menu", 1, 1, 1)
+        GameTooltip:SetText(L.L("LootCollector Filters"))
+        GameTooltip:AddLine(L.L("Left-Click to open menu"), 1, 1, 1)
         
         local locked = true
         local dragged = false
@@ -1986,14 +1986,14 @@ function Map:EnsureFilterUI()
         end
         
         if locked then
-            GameTooltip:AddLine("Right-Click to unlock & move", 0.7, 0.7, 1)
+            GameTooltip:AddLine(L.L("Right-Click to unlock & move"), 0.7, 0.7, 1)
         else
-            GameTooltip:AddLine("Drag to move |cff00ff00[Unlocked]|r", 0.7, 1, 0.7)
-            GameTooltip:AddLine("Right-Click to lock", 0.7, 0.7, 1)
+            GameTooltip:AddLine(L.L("Drag to move |cff00ff00[Unlocked]|r"), 0.7, 1, 0.7)
+            GameTooltip:AddLine(L.L("Right-Click to lock"), 0.7, 0.7, 1)
         end
         
         if dragged then
-            GameTooltip:AddLine("Ctrl + Right-Click to reset to default", 0.7, 0.7, 1)
+            GameTooltip:AddLine(L.L("Ctrl + Right-Click to reset to default"), 0.7, 0.7, 1)
         end
         
         GameTooltip:Show()
@@ -2013,7 +2013,7 @@ function Map:EnsureFilterUI()
                     L.db.profile.mapFilters.filterButtonDragged = false
                     L.db.profile.mapFilters.filterButtonLocked = true
                     PlaySound("igMainMenuOptionCheckBoxOn")
-                    print("|cffff7f00LootCollector:|r Map button position reset to default and locked.")
+                    print(L.L("|cffff7f00LootCollector:|r Map button position reset to default and locked."))
                     PlaceFilterButton(self)
                     if GetMouseFocus() == self then
                         self:GetScript("OnEnter")(self)
@@ -2028,10 +2028,10 @@ function Map:EnsureFilterUI()
                 
                 if L.db.profile.mapFilters.filterButtonLocked then
                     PlaySound("igMainMenuOptionCheckBoxOn")
-                    print("|cffff7f00LootCollector:|r Map button locked.")
+                    print(L.L("|cffff7f00LootCollector:|r Map button locked."))
                 else
                     PlaySound("igMainMenuOptionCheckBoxOff")
-                    print("|cffff7f00LootCollector:|r Map button unlocked. Drag it anywhere!")
+                    print(L.L("|cffff7f00LootCollector:|r Map button unlocked. Drag it anywhere!"))
                 end
                 
                 if GetMouseFocus() == self then
@@ -2088,9 +2088,9 @@ function Map:ResetFilterButtonPosition()
 			if FilterButton.SetUserPlaced then
 				FilterButton:SetUserPlaced(false)
 			end
-			print("|cffff7f00LootCollector:|r Map button position has been reset to default and locked.")
+			print(L.L("|cffff7f00LootCollector:|r Map button position has been reset to default and locked."))
 		else
-			print("|cffff7f00LootCollector:|r Map button position reset to default. Open map to see it.")
+			print(L.L("|cffff7f00LootCollector:|r Map button position reset to default. Open map to see it."))
 		end
 	end
 end
@@ -2168,7 +2168,7 @@ function Map:BuildPin()
             
             local itemName = GetItemInfo(itemLink)
             if not itemName then
-                tooltip:AddLine("Retrieving item information...", 0.6, 0.6, 0.6)
+                tooltip:AddLine(L.L("Retrieving item information..."), 0.6, 0.6, 0.6)
             end
             tooltip:Show()
         end
@@ -2701,7 +2701,7 @@ function Map:EnsureSearchUI()
 
     local label = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", 5, 0)
-    label:SetText("Filter:")
+    label:SetText(L.L("Filter:"))
 
     local editBox = CreateFrame("EditBox", "LootCollectorMapSearchBox", f, "InputBoxTemplate")
     editBox:SetSize(180, 20)
@@ -2724,13 +2724,13 @@ function Map:EnsureSearchUI()
 
     local findBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     findBtn:SetSize(60, 22)
-    findBtn:SetText("Find")
+    findBtn:SetText(L.L("Find"))
     findBtn:SetPoint("LEFT", editBox, "RIGHT", 5, 0)
     findBtn:SetScript("OnClick", function() Map:ExecuteSearch() end)
     
     local clearBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     clearBtn:SetSize(60, 22)
-    clearBtn:SetText("Clear")
+    clearBtn:SetText(L.L("Clear"))
     clearBtn:SetPoint("LEFT", findBtn, "RIGHT", 5, 0)
     clearBtn:SetScript("OnClick", function()
         editBox:SetText("") 
@@ -2771,7 +2771,7 @@ function Map:ExecuteSearch()
     end
 
     if #results == 0 then
-        print("|cffff7f00LootCollector:|r No discovery found matching '"..term.."'")
+        print(string.format(L.L("|cffff7f00LootCollector:|r No discovery found matching '%s'"), term))
     elseif #results == 1 then
         self:FocusOnDiscovery(results[1])
     else
@@ -2796,7 +2796,7 @@ function Map:ShowSearchResults(results)
       
       local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
       title:SetPoint("TOP", 0, -16)
-      title:SetText("Multiple Discoveries Found")
+      title:SetText(L.L("Multiple Discoveries Found"))
 
       local closeBtn = CreateFrame("Button", nil, f, "UIPanelCloseButton")
       closeBtn:SetPoint("TOPRIGHT", -4, -4)
@@ -2882,7 +2882,7 @@ function Map:ShowSearchResults(results)
       end
       local meta = table.concat(metaParts, ", ")
       
-      text:SetText(string.format("%s (%s) | %s | %s", d.il or "Unknown Item", zoneName, coords, meta))
+      text:SetText(string.format("%s (%s) | %s | %s", d.il or L.L("Unknown Item"), zoneName, coords, meta))
 
       btn:SetHighlightTexture("Interface/QuestFrame/UI-QuestTitleHighlight", "ADD")
       
@@ -2939,13 +2939,13 @@ function Map:PopulateShowToDropdown(dropdownFrame, level)
   end
   
   if IsInRaid() then
-      local info = { text = "Raid", isTitle = true, notCheckable = true }
+      local info = { text = L.L("Raid"), isTitle = true, notCheckable = true }
       UIDropDownMenu_AddButton(info, level)
       for i = 1, GetNumRaidMembers() do
           addGroupMember(GetRaidRosterInfo(i))
       end
   elseif GetNumPartyMembers() > 0 then
-      local info = { text = "Party", isTitle = true, notCheckable = true }
+      local info = { text = L.L("Party"), isTitle = true, notCheckable = true }
       UIDropDownMenu_AddButton(info, level)
       for i = 1, GetNumPartyMembers() do
           addGroupMember(UnitName("party"..i))
@@ -2958,7 +2958,7 @@ function Map:PopulateShowToDropdown(dropdownFrame, level)
 
   
   if #self._cachedRecent > 0 then
-      local info = { text = "Recent", isTitle = true, notCheckable = true }
+      local info = { text = L.L("Recent"), isTitle = true, notCheckable = true }
       UIDropDownMenu_AddButton(info, level)
       for _, name in ipairs(self._cachedRecent) do
           local recentInfo = {} 
@@ -2972,7 +2972,7 @@ function Map:PopulateShowToDropdown(dropdownFrame, level)
 
   
   if #self._cachedFriends > 0 then
-      local info = { text = "Friends (Online)", isTitle = true, notCheckable = true }
+      local info = { text = L.L("Friends (Online)"), isTitle = true, notCheckable = true }
       UIDropDownMenu_AddButton(info, level)
       for _, friend in ipairs(self._cachedFriends) do
           local friendInfo = {} 
@@ -3009,11 +3009,11 @@ function Map:EnsureShowToDialog()
   
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   title:SetPoint("TOP", 0, -16)
-  title:SetText("Show Discovery To") 
+  title:SetText(L.L("Show Discovery To")) 
 
   local label = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   label:SetPoint("TOPLEFT", 16, -50)
-  label:SetText("Player Name:")
+  label:SetText(L.L("Player Name:"))
 
   local editBox = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
   editBox:SetSize(220, 20)
@@ -3028,18 +3028,18 @@ function Map:EnsureShowToDialog()
       Map:PopulateShowToDropdown(self, level) 
   end)
   UIDropDownMenu_SetWidth(dropdown, 220)
-  UIDropDownMenu_SetText(dropdown, "Select from Lists...")
+  UIDropDownMenu_SetText(dropdown, L.L("Select from Lists..."))
   dropdown:Show()
 
   local cancelBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   cancelBtn:SetSize(100, 22)
   cancelBtn:SetPoint("BOTTOMRIGHT", -12, 12)
-  cancelBtn:SetText("Cancel")
+  cancelBtn:SetText(L.L("Cancel"))
   
   local sendBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   sendBtn:SetSize(100, 22)
   sendBtn:SetPoint("RIGHT", cancelBtn, "LEFT", -4, 0)
-  sendBtn:SetText("Send")
+  sendBtn:SetText(L.L("Send"))
   
   cancelBtn:SetScript("OnClick", function() f:Hide() end)
   
@@ -3065,7 +3065,7 @@ function Map:EnsureShowToDialog()
               f:Hide()
           end
       else
-          print("|cffff7f00LootCollector:|r Please enter a player name.")
+          print(L.L("|cffff7f00LootCollector:|r Please enter a player name."))
       end
   end)
   
@@ -3086,14 +3086,14 @@ function Map:OpenShowToDialog(discovery)
   
   L._mdebug("Map-ShowTo", string.format("Opening 'Show To' dialog. Discovery dt: %s, src: %s", tostring(discovery.dt), tostring(discovery.src)))
   
-  local itemName = (discovery.il and discovery.il:match("%[(.+)%]")) or "Discovery"
+  local itemName = (discovery.il and discovery.il:match("%[(.+)%]")) or L.L("Discovery")
   local truncatedName = itemName
   if #itemName > 25 then
       truncatedName = string.sub(itemName, 1, 22) .. "..."
   end
-  self._showToDialog.titleText:SetText("Show " .. truncatedName .. " To")
+  self._showToDialog.titleText:SetText(string.format(L.L("Show %s To"), truncatedName))
   
-  UIDropDownMenu_SetText(self._showToDialog.playerDropdown, "Select from Lists...")
+  UIDropDownMenu_SetText(self._showToDialog.playerDropdown, L.L("Select from Lists..."))
   self._showToDialog:Show()
   self._showToDialog.editBox:SetFocus()
 end
@@ -3352,15 +3352,15 @@ function Map:DrawWorldMapPins()
                     if subzoneData.label and subzoneData.label ~= "" then
                         pin.label:SetText(subzoneData.label)
                     else
-                        pin.label:SetText("disc\ninside!")
+                        pin.label:SetText(L.L("disc\ninside!"))
                     end
                     
                     pin:ClearAllPoints()
                     pin:SetPoint("CENTER", WorldMapButton, "TOPLEFT", offsetX + subzoneData.entrance.x * mapWidth, offsetY + subzoneData.entrance.y * -mapHeight)
                     pin:SetScript("OnEnter", function()
                         GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
-                        GameTooltip:AddLine(subzoneData.name, 1,1,0); GameTooltip:AddLine(count .. " discoveries inside.", 1,1,1)
-                        GameTooltip:AddLine("\n|cff00ff00Click to view this zone.|r", .8,.8,.8, true); GameTooltip:Show(); GameTooltip:SetFrameStrata("TOOLTIP") 
+                        GameTooltip:AddLine(L.L(subzoneData.name), 1,1,0); GameTooltip:AddLine(string.format(L.L("%d discoveries inside."), count), 1,1,1)
+                        GameTooltip:AddLine(L.L("\n|cff00ff00Click to view this zone.|r"), .8,.8,.8, true); GameTooltip:Show(); GameTooltip:SetFrameStrata("TOOLTIP") 
                     end)
                     pin:SetScript("OnClick", function() if SetMapByID then SetMapByID(subzoneData.z - 1) end end)
                     pin:Show()
@@ -3391,14 +3391,14 @@ function Map:DrawWorldMapPins()
                     local pin = self.clusterPins[clusterPinIndex] or self:BuildClusterPin(clusterPinIndex)
                     clusterPinIndex = clusterPinIndex + 1
                     pin.count:SetText(count)
-                    pin.label:SetText(zoneData.label or "L00Ts")
+                    pin.label:SetText(zoneData.label or L.L("L00Ts"))
                     
                     pin:ClearAllPoints()
                     pin:SetPoint("CENTER", WorldMapButton, "TOPLEFT", offsetX + zoneData.entrance.x * mapWidth, offsetY + zoneData.entrance.y * -mapHeight)
                     pin:SetScript("OnEnter", function()
                         GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
-                        GameTooltip:AddLine(zoneData.name, 1,1,0); GameTooltip:AddLine(count .. " discoveries in this zone.", 1,1,1)
-                        GameTooltip:AddLine("\n|cff00ff00Click to view this zone.|r", .8,.8,.8, true); GameTooltip:Show(); GameTooltip:SetFrameStrata("TOOLTIP") 
+                        GameTooltip:AddLine(L.L(zoneData.name), 1,1,0); GameTooltip:AddLine(string.format(L.L("%d discoveries in this zone."), count), 1,1,1)
+                        GameTooltip:AddLine(L.L("\n|cff00ff00Click to view this zone.|r"), .8,.8,.8, true); GameTooltip:Show(); GameTooltip:SetFrameStrata("TOOLTIP") 
                     end)
                     pin:SetScript("OnClick", function() if SetMapByID then SetMapByID(zoneData.z - 1) end end)
                     pin:Show()
@@ -3526,7 +3526,7 @@ function Map:FocusItemIDFromChatLink(itemID, sourceLink)
     local d = self:FindBestDiscoveryForItem(itemID)
     if not d then
         local name = sourceLink and GetItemInfo(sourceLink)
-        print(string.format("|cffff7f00LootCollector:|r No known location found for %s in your database yet.", name or ("item:" .. tostring(itemID))))
+        print(string.format(L.L("|cffff7f00LootCollector:|r No known location found for %s in your database yet."), name or ("item:" .. tostring(itemID))))
         return false
     end
 
@@ -3548,7 +3548,7 @@ function Map:FocusItemIDFromChatLink(itemID, sourceLink)
     end
     local cx = d.xy and d.xy.x and (d.xy.x * 100) or 0
     local cy = d.xy and d.xy.y and (d.xy.y * 100) or 0
-    print(string.format("|cff00ff00LootCollector:|r Showing %s at |cffffff00%s %.1f, %.1f|r.", tostring(link), tostring(zoneName), cx, cy))
+    print(string.format(L.L("|cff00ff00LootCollector:|r Showing %s at |cffffff00%s %.1f, %.1f|r."), tostring(link), tostring(zoneName), cx, cy))
     return true
 end
 
@@ -3566,7 +3566,7 @@ function Map:HandleChatItemRightClick(link, text, button, chatFrame)
 
     local itemName = GetItemInfo(text or link)
     if itemName and string.find(itemName, "Worldforged", 1, true) then
-        print(string.format("|cffff7f00LootCollector:|r %s looks Worldforged, but no known location is saved in your database yet.", text or itemName))
+        print(string.format(L.L("|cffff7f00LootCollector:|r %s looks Worldforged, but no known location is saved in your database yet."), text or itemName))
         return true
     end
 

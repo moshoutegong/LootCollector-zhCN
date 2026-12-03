@@ -68,7 +68,7 @@ function ProximityList:CreateFrame()
 
     local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOP", f, "TOP", 0, -8)
-    title:SetText("Nearby Discoveries")
+    title:SetText(L.L("Nearby Discoveries"))
     f.title = title
 
     local closeBtn = CreateFrame("Button", nil, f, "UIPanelCloseButton")
@@ -222,7 +222,7 @@ function ProximityList:Refresh()
 
     if self.displayMode == "CLUSTER" then
         if not self.currentCluster then self:Hide("Refresh-NoClusterData"); return end
-        self._frame.title:SetText("Nearby Discoveries")
+        self._frame.title:SetText(L.L("Nearby Discoveries"))
         self._frame.title:SetTextColor(1, 1, 1)
         local total = #self.currentCluster
 
@@ -249,7 +249,7 @@ function ProximityList:Refresh()
                 local isVendor = d.dt and Constants and d.dt == Constants.DISCOVERY_TYPE.BLACKMARKET
                 
                 if isVendor then
-                    local vendorName = d.vendorName or "Unknown Vendor"
+                    local vendorName = d.vendorName or L.L("Unknown Vendor")
                     btn.text:SetText(vendorName)
                     if d.vendorType == "MS" or (d.g and d.g:find("MS-", 1, true)) then
                         btn.text:SetTextColor(1, 0.82, 0)
@@ -259,7 +259,7 @@ function ProximityList:Refresh()
                 else
                     local _, _, quality = GetItemInfo(d.il or d.i or 0)
                     local r, g, b = GetQualityColor(quality)
-                    btn.text:SetText(d.il or d.n or "Unknown")
+                    btn.text:SetText(d.il or d.n or L.L("Unknown"))
                     btn.text:SetTextColor(r, g, b)
                 end
                 
@@ -283,10 +283,10 @@ function ProximityList:Refresh()
         
         local v = self.currentVendorData
         if v.vendorType == "BM" or (v.g and v.g:find("BM-", 1, true)) then
-            self._frame.title:SetText(v.vendorName .. "'s Items")
+            self._frame.title:SetText(v.vendorName .. L.L("'s Items"))
             self._frame.title:SetTextColor(0.85, 0.44, 0.85)
         else
-            self._frame.title:SetText(v.vendorName .. "'s Items")
+            self._frame.title:SetText(v.vendorName .. L.L("'s Items"))
             self._frame.title:SetTextColor(1, 0.82, 0)
         end
 

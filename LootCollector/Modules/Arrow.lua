@@ -198,7 +198,7 @@ local function PaintLCCrazyArrow(self, elapsed)
 
     if not self:IsShown() then self:Show() end
     if self.status then
-        self.status:SetText(string.format("%d yards", dist))
+        self.status:SetText(string.format(L.L("%d yards"), dist))
     end
 
     local arrow = self.arrow
@@ -323,7 +323,7 @@ end
 
 function Arrow:ClearSessionSkipList()
     wipe(self.sessionSkipList)
-    print("|cff00ff00LootCollector:|r Session skip list has been cleared.")
+    print(L.L("|cff00ff00LootCollector:|r Session skip list has been cleared."))
     self:UpdateArrow(true)
     self:UpdateSkipBar()
 end
@@ -341,12 +341,12 @@ function Arrow:SkipNearest()
     local target = self.manualTarget or self.currentTarget
     local guid = target and target.g
     if not self.enabled or not guid then
-        print("|cffff7f00LootCollector:|r No active target to skip.")
+        print(L.L("|cffff7f00LootCollector:|r No active target to skip."))
         return
     end
 
     self.sessionSkipList[guid] = true
-    print(string.format("|cff00ff00LootCollector:|r Skipped tracking of: %s", target.il or "discovery"))
+    print(string.format(L.L("|cff00ff00LootCollector:|r Skipped tracking of: %s"), target.il or L.L("Discovery")))
 
     -- Leave currentTarget set so UpdateArrow can pick the next pin before
     -- replacing the waypoint (avoids a blank Crazy Arrow / Skip bar).
@@ -417,7 +417,7 @@ function Arrow:DismissBecauseLooted()
     else
         self:UpdateArrow(true)
         if self.currentTarget then
-            print("|cff00ff00LootCollector:|r Tracking next nearest unlooted.")
+            print(L.L("|cff00ff00LootCollector:|r Tracking next nearest unlooted."))
         else
             self:Hide()
         end
@@ -498,14 +498,14 @@ function Arrow:EnsureSkipBar()
         bar:SetBackdropBorderColor(0.90, 0.80, 0.50, 0.9)
     end
 
-    local skip = MakeSkipBarButton(bar, "Skip", function()
+    local skip = MakeSkipBarButton(bar, L.L("Skip"), function()
         Arrow:SkipNearest()
-    end, "Skip this item for this session. Arrow picks the next nearest match.")
+    end, L.L("Skip this item for this session. Arrow picks the next nearest match."))
     skip:SetPoint("LEFT", bar, "LEFT", 6, 0)
 
-    local clear = MakeSkipBarButton(bar, "Clear", function()
+    local clear = MakeSkipBarButton(bar, L.L("Clear"), function()
         Arrow:ClearSessionSkipList()
-    end, "Clear the session skip list.")
+    end, L.L("Clear the session skip list."))
     clear:SetPoint("RIGHT", bar, "RIGHT", -6, 0)
 
     bar.skipBtn = skip
@@ -658,9 +658,9 @@ end
 
 function Arrow:NavigateTo(discovery)
     L._debug("Arrow", "NavigateTo() called for discovery: " .. (discovery and discovery.il or "nil"))
-    if not IsTomTomAvailable() then print("|cffff7f00LootCollector:|r TomTom not available."); self.enabled=false; return end
+    if not IsTomTomAvailable() then print(L.L("|cffff7f00LootCollector:|r TomTom not available.")); self.enabled=false; return end
     if not self:CanNavigateRecord(discovery) then
-        print("|cffff7f00LootCollector:|r Cannot navigate to this discovery (it may be on hold).")
+        print(L.L("|cffff7f00LootCollector:|r Cannot navigate to this discovery (it may be on hold)."))
         return
     end
     self.enabled=true
@@ -678,7 +678,7 @@ end
 function Arrow:Show() 
     L._debug("Arrow", "Show() called.")
     if not IsTomTomAvailable() then 
-        print("|cffff7f00LootCollector:|r TomTom not available.")
+        print(L.L("|cffff7f00LootCollector:|r TomTom not available."))
         self.enabled=false
         return 
     end
@@ -723,16 +723,16 @@ function Arrow:Toggle()
     L._debug("Arrow", "Toggle() called. Current state: " .. (self.enabled and "Enabled" or "Disabled"))
     if self.enabled then 
         self:Hide()
-        print("|cff00ff00LootCollector:|r Navigation arrow off.")
+        print(L.L("|cff00ff00LootCollector:|r Navigation arrow off."))
     else 
         self:Show()
         if not self.enabled then
             return
         end
         if self.tomtomUID or self.currentTarget or self.manualTarget then
-            print("|cff00ff00LootCollector:|r Navigation arrow on.")
+            print(L.L("|cff00ff00LootCollector:|r Navigation arrow on."))
         else
-            print("|cffff7f00LootCollector:|r Arrow enabled, but nothing to track. Navigate to a pin, or move to a zone with matching discoveries.")
+            print(L.L("|cffff7f00LootCollector:|r Arrow enabled, but nothing to track. Navigate to a pin, or move to a zone with matching discoveries."))
         end
     end 
 end
@@ -1089,7 +1089,7 @@ function Arrow:CanNavigateRecord(rec)
     if iz > 0 then
         local _, currentMapID = self:GetPlayerLocation()
         if tonumber(currentMapID) ~= iz then
-            print("|cffff7f00LootCollector:|r Cannot auto-navigate. This discovery is inside an instance.")
+            print(L.L("|cffff7f00LootCollector:|r Cannot auto-navigate. This discovery is inside an instance."))
             return false
         end
     end
